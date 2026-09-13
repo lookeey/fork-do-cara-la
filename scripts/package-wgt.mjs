@@ -40,7 +40,15 @@ try {
 
   rmSync(out, { force: true });
   // -r recursivo, -X sem metadados extras, -q silencioso; config.xml fica na raiz do zip
-  execFileSync('zip', ['-r', '-X', '-q', out, '.'], { cwd: stage });
+  try {
+    execFileSync('zip', ['-r', '-X', '-q', out, '.'], { cwd: stage });
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+    execFileSync('C:\\Program Files\\7-Zip\\7z.exe', ['a', '-tzip', '-mx=9', out, '.\\*', '-r'], {
+      cwd: stage,
+      stdio: 'ignore',
+    });
+  }
 
   const size = (readFileSync(out).length / 1024).toFixed(0);
   console.log(`✓ ${out} (${size} KB)`);

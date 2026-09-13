@@ -151,7 +151,10 @@ html, body {
   color: #fff;
   cursor: pointer;
 }
-.form-btn:focus { box-shadow: 0 0 0 3px #ffffff66; }
+.form-btn:focus,
+.form-btn.focused {
+  box-shadow: 0 0 0 3px #ffffff66;
+}
 
 /* --- busca --- */
 /* barra de header com input: [titulo | campo] (tambem leva .screen-header) */

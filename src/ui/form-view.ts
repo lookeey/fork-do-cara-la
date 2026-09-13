@@ -18,6 +18,9 @@ export interface FormViewOptions {
 export class FormView implements Screen {
   readonly el: HTMLElement;
   private readonly input: HTMLInputElement;
+  private readonly saveButton: HTMLButtonElement;
+  private focused: 'input' | 'save' = 'input';
+  private submitted = false;
 
   constructor(private readonly opts: FormViewOptions) {
     this.el = document.createElement('div');
@@ -46,6 +49,9 @@ export class FormView implements Screen {
       if (e.keyCode === 13) {
         e.preventDefault();
         this.submit();
+      } else if (e.keyCode === 40) {
+        e.preventDefault();
+        this.focusSave();
       } else if (e.keyCode === 27 || e.keyCode === 10009) {
         e.preventDefault();
         this.opts.onBack();
@@ -59,8 +65,26 @@ export class FormView implements Screen {
     const actions = document.createElement('div');
     actions.className = 'form-actions';
     const save = document.createElement('button');
+    this.saveButton = save;
     save.className = 'form-btn';
     save.textContent = 'Salvar';
+    save.addEventListener('keydown', (e) => {
+      if (e.keyCode === 38) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.focusInput();
+      } else if (e.keyCode === 13) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.submit();
+      } else if (e.keyCode === 27 || e.keyCode === 10009) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.opts.onBack();
+      }
+    });
+    save.addEventListener('focus', () => this.setFocused('save'));
+    save.addEventListener('blur', () => save.classList.remove('focused'));
     save.addEventListener('click', () => this.submit());
     actions.appendChild(save);
 
@@ -75,7 +99,7 @@ export class FormView implements Screen {
 
   mount(parent: HTMLElement): void {
     parent.appendChild(this.el);
-    setTimeout(() => this.input.focus(), 60);
+    setTimeout(() => this.focusInput(), 60);
   }
 
   setVisible(visible: boolean): void {
@@ -89,11 +113,32 @@ export class FormView implements Screen {
   handleAction(action: RemoteAction): void {
     // chamado so quando o input nao esta focado (ele trata os proprios eventos)
     if (action === 'back') this.opts.onBack();
-    else if (action === 'enter') this.submit();
+    else if (action === 'up' && this.focused === 'save') this.focusInput();
+    else if (action === 'enter' && this.focused === 'save') this.submit();
+    else if (action === 'down') this.focusSave();
+  }
+
+  private focusInput(): void {
+    this.setFocused('input');
+    this.input.focus();
+  }
+
+  private focusSave(): void {
+    this.input.blur();
+    this.setFocused('save');
+    this.saveButton.focus();
+  }
+
+  private setFocused(focused: 'input' | 'save'): void {
+    this.focused = focused;
+    this.saveButton.classList.toggle('focused', focused === 'save');
   }
 
   private submit(): void {
+    if (this.submitted) return;
     const value = this.input.value.trim();
-    if (value) this.opts.onSubmit(value);
+    if (!value) return;
+    this.submitted = true;
+    this.opts.onSubmit(value);
   }
 }
