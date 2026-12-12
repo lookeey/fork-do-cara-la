@@ -22,6 +22,7 @@ interface RawStream {
   category_id?: string | number;
   stream_icon?: string;
   container_extension?: string;
+  added?: string | number;
 }
 interface RawSeries {
   series_id: string | number;
@@ -29,6 +30,8 @@ interface RawSeries {
   category_id?: string | number;
   cover?: string;
   plot?: string;
+  added?: string | number;
+  last_modified?: string | number;
 }
 interface RawEpisode {
   id: string | number;
@@ -36,6 +39,7 @@ interface RawEpisode {
   season?: string | number;
   episode_num?: string | number;
   container_extension?: string;
+  added?: string | number;
 }
 interface RawSeriesInfo {
   episodes?: Record<string, RawEpisode[]>;
@@ -101,6 +105,7 @@ export class XtreamSource implements Source {
       categoryId: String(s.category_id ?? categoryId ?? ''),
       logo: s.cover || undefined,
       plot: s.plot || undefined,
+      addedAt: epochMs(s.added ?? s.last_modified),
     }));
   }
 
@@ -118,6 +123,7 @@ export class XtreamSource implements Source {
           title: ep.title || `S${key}E${ep.episode_num ?? ''}`,
           url: this.streamUrl('series', String(ep.id), ep.container_extension),
           ext: ep.container_extension,
+          addedAt: epochMs(ep.added),
         });
       }
     }
@@ -154,6 +160,7 @@ export class XtreamSource implements Source {
       name: s.name,
       categoryId: String(s.category_id ?? ''),
       url: this.streamUrl(kind, id, ext),
+      addedAt: epochMs(s.added),
     };
     if (s.stream_icon) stream.logo = s.stream_icon;
     if (kind === 'live') {
@@ -171,6 +178,13 @@ export class XtreamSource implements Source {
     const seg = kind === 'movie' ? 'movie' : 'series';
     return `${this.base}/${seg}/${u}/${p}/${id}.${ext || 'mp4'}`;
   }
+}
+
+/** Player API costuma enviar segundos como texto; aceita ms sem duplicar. */
+function epochMs(value?: string | number): number | undefined {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return undefined;
+  return n > 1e12 ? n : n * 1000;
 }
 
 /** Xtream codifica title/description do EPG em base64 (UTF-8). */

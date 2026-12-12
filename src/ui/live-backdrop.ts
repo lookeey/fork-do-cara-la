@@ -60,7 +60,7 @@ export class LiveBackdrop {
               onPlaying: () => this.clearStatus(),
               onError: (m) => {
                 dbg(`backdrop: ${m}`);
-                this.setStatus('error', `⚠ ${m}`);
+                this.setStatus('error', m);
               },
             });
             if (this.dead) return; // destruido durante o await
@@ -72,7 +72,7 @@ export class LiveBackdrop {
         } catch (e) {
           this.current = undefined; // falhou: permite tentar o mesmo canal de novo
           dbg(`backdrop load falhou: ${e instanceof Error ? e.message : String(e)}`);
-          this.setStatus('error', `⚠ Não deu para abrir ${src.title ?? 'o canal'} — tente outro`);
+          this.setStatus('error', `Não deu para abrir ${src.title ?? 'o canal'} — tente outro`);
         }
       }
     } finally {

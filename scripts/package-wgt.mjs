@@ -1,4 +1,4 @@
-// Empacota dist/ + tizen/config.xml + tizen/icon.png num IPTVPlayer.wgt (zip).
+// Empacota dist/ + tizen/config.xml + tizen/icon.png num IPTV-JL.wgt (zip).
 // O .wgt e' a entrada da Samsung USB Demo Packaging Tool, que assina e gera o
 // .tmg p/ instalar via pendrive na TV. Rode `npm run build` antes (ou use
 // `npm run package:wgt`, que ja builda).
@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const tizenDir = join(root, 'tizen');
-const out = join(root, 'IPTVPlayer.wgt');
+const out = join(root, 'IPTV-JL.wgt');
 
 if (!existsSync(join(dist, 'index.html'))) {
   console.error('✗ dist/ ausente — rode `npm run build` antes.');
@@ -44,10 +44,17 @@ try {
     execFileSync('zip', ['-r', '-X', '-q', out, '.'], { cwd: stage });
   } catch (error) {
     if (error?.code !== 'ENOENT') throw error;
-    execFileSync('C:\\Program Files\\7-Zip\\7z.exe', ['a', '-tzip', '-mx=9', out, '.\\*', '-r'], {
-      cwd: stage,
-      stdio: 'ignore',
-    });
+    // fallback portátil: o JDK já inclui o comando jar, que cria ZIPs válidos
+    // mesmo em ambientes Linux sem zip/7-Zip instalado.
+    try {
+      execFileSync('jar', ['--create', '--file', out, '-C', stage, '.'], { stdio: 'ignore' });
+    } catch (jarError) {
+      if (jarError?.code !== 'ENOENT') throw jarError;
+      execFileSync('C:\\Program Files\\7-Zip\\7z.exe', ['a', '-tzip', '-mx=9', out, '.\\*', '-r'], {
+        cwd: stage,
+        stdio: 'ignore',
+      });
+    }
   }
 
   const size = (readFileSync(out).length / 1024).toFixed(0);

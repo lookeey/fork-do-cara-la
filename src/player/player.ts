@@ -8,6 +8,11 @@ export interface PlaySource {
   kind: PlayKind;
   title?: string;
   epgChannelId?: string;
+  /** Capa/backdrop opcional, usado apenas nas telas de catálogo/detalhe. */
+  artwork?: string;
+  /** Agrupamento para não repetir episódios da mesma série no histórico. */
+  seriesId?: string;
+  seriesTitle?: string;
 }
 
 export interface PlayerEvents {

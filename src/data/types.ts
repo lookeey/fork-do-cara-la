@@ -24,6 +24,8 @@ export interface Stream {
   epgChannelId?: string;
   /** So movie: extensao do container (mp4 / mkv / avi). */
   ext?: string;
+  /** Data informada pela fonte para inclusão no catálogo (epoch ms). */
+  addedAt?: number;
 }
 
 /** Serie = agrupador; episodios carregados sob demanda. */
@@ -33,6 +35,8 @@ export interface Series {
   categoryId: string;
   logo?: string;
   plot?: string;
+  /** Data informada pela fonte para inclusão/última alteração (epoch ms). */
+  addedAt?: number;
 }
 
 export interface Episode {
@@ -43,6 +47,7 @@ export interface Episode {
   title: string;
   url: string;
   ext?: string;
+  addedAt?: number;
 }
 
 /** Entrada de guia de programacao (EPG) de um canal ao vivo. */

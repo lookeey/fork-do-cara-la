@@ -1,6 +1,7 @@
 import type { RemoteAction } from '../platform/keys';
 import type { ListItem } from './list-view';
 import type { Screen } from './screen';
+import { icon } from './icons';
 
 export interface GridViewOptions {
   title?: string;
@@ -12,10 +13,12 @@ export interface GridViewOptions {
   initialIndex?: number;
   /** Alternar visualizacao: tecla AMARELA ou clique no botao do header. */
   viewToggle?: { label: string; onToggle: () => void };
+  /** Entrega o foco a um painel mestre ao pressionar ◀ na primeira coluna. */
+  onLeftEdge?: () => void;
 }
 
 const CELL_W = 200; // largura-alvo da celula → colunas = floor(largura/CELL_W)
-const ROW_H = 330; // capa 2:3 + legenda (bater com .grid-poster/.grid-label no CSS)
+const ROW_H = 350; // capa 2:3 + legenda/metadado (bater com o CSS)
 const OVERSCAN = 1; // linhas extras renderizadas acima/abaixo da viewport
 
 /**
@@ -40,7 +43,7 @@ export class GridView implements Screen {
     this.index = Math.max(0, Math.min(opts.items.length - 1, opts.initialIndex ?? 0));
 
     this.el = document.createElement('div');
-    this.el.className = 'screen';
+    this.el.className = 'screen catalog-screen';
 
     if (opts.title !== undefined) {
       const header = document.createElement('div');
@@ -52,7 +55,8 @@ export class GridView implements Screen {
       if (opts.viewToggle) {
         const btn = document.createElement('button');
         btn.className = 'view-toggle';
-        btn.textContent = `🟡 ${opts.viewToggle.label}`;
+        btn.appendChild(icon(opts.viewToggle.label === 'Grade' ? 'grid' : 'list'));
+        btn.appendChild(document.createTextNode(opts.viewToggle.label));
         btn.addEventListener('click', () => this.opts.viewToggle?.onToggle());
         header.appendChild(btn);
         this.toggleBtn = btn;
@@ -98,7 +102,8 @@ export class GridView implements Screen {
     const n = this.items.length;
     switch (action) {
       case 'left':
-        this.moveBy(-1);
+        if (this.index % this.cols === 0 && this.opts.onLeftEdge) this.opts.onLeftEdge();
+        else this.moveBy(-1);
         break;
       case 'right':
         this.moveBy(1);
@@ -235,6 +240,12 @@ export class GridView implements Screen {
 
     cell.appendChild(poster);
     cell.appendChild(label);
+    if (item.sublabel) {
+      const meta = document.createElement('div');
+      meta.className = 'grid-meta';
+      meta.textContent = item.sublabel;
+      cell.appendChild(meta);
+    }
     return cell;
   }
 }

@@ -4,7 +4,7 @@ import { ListView, type ListItem } from './list-view';
 import type { Screen } from './screen';
 
 export interface SearchViewOptions {
-  /** Titulo na barra do header (ex.: 'Filmes — categorias'; global usa '🔍'). */
+  /** Titulo na barra do header (ex.: 'Filmes — categorias' ou 'Buscar'). */
   title: string;
   /** Placeholder do input (default: dica generica). */
   placeholder?: string;

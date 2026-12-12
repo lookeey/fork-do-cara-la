@@ -14,6 +14,7 @@ export class CachedSource implements Source {
     private readonly inner: Source,
     private readonly store: KvStore,
     private readonly ttl: number = ONE_HOUR,
+    private readonly namespace = 'default',
   ) {}
 
   categories(kind: ContentKind): Promise<Category[]> {
@@ -44,8 +45,9 @@ export class CachedSource implements Source {
   }
 
   private async cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+    const namespacedKey = `${this.namespace}:${key}`;
     try {
-      const rec = await this.store.get(key);
+      const rec = await this.store.get(namespacedKey);
       if (rec && Date.now() - rec.fetchedAt < this.ttl) {
         return rec.value as T;
       }
@@ -54,7 +56,7 @@ export class CachedSource implements Source {
     }
     const value = await load();
     try {
-      await this.store.set(key, { fetchedAt: Date.now(), value });
+      await this.store.set(namespacedKey, { fetchedAt: Date.now(), value });
     } catch {
       /* escrita no cache falhou — ignora */
     }

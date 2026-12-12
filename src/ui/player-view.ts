@@ -1,6 +1,7 @@
 import type { RemoteAction } from '../platform/keys';
 import { createPlayer, type Player, type PlaySource } from '../player/player';
 import type { Screen } from './screen';
+import { icon, type IconName } from './icons';
 
 export interface PlayerViewOptions {
   /** Posicao inicial (s) p/ retomar VOD. */
@@ -12,7 +13,7 @@ export interface PlayerViewOptions {
 
 interface Ctrl {
   id: 'back' | 'rew' | 'play' | 'fwd';
-  icon: string;
+  icon: IconName;
 }
 
 const SEEK_BASE = 2;
@@ -24,7 +25,7 @@ const HIDE_MS = 4000;
 /**
  * Reproducao em tela cheia, com barra de controles SOBREPOSTA (semitransparente)
  * que some por inatividade. No VOD, ◀/▶ fazem seek acumulado direto (o foco fica
- * no ⏯; Voltar fisico sai; ⏪/⏩ seguem clicaveis por mouse). Live nao tem seek —
+ * no play/pause; Voltar fisico sai; retroceder/avancar seguem clicaveis por mouse). Live nao tem seek —
  * la ◀/▶ movem o foco entre os botoes.
  */
 export class PlayerView implements Screen {
@@ -61,14 +62,14 @@ export class PlayerView implements Screen {
     this.isVod = src.kind === 'vod';
     this.ctrls = this.isVod
       ? [
-          { id: 'back', icon: '←' },
-          { id: 'rew', icon: '⏪' },
-          { id: 'play', icon: '⏯' },
-          { id: 'fwd', icon: '⏩' },
+          { id: 'back', icon: 'back' },
+          { id: 'rew', icon: 'rewind' },
+          { id: 'play', icon: 'pause' },
+          { id: 'fwd', icon: 'forward' },
         ]
       : [
-          { id: 'back', icon: '←' },
-          { id: 'play', icon: '⏯' },
+          { id: 'back', icon: 'back' },
+          { id: 'play', icon: 'pause' },
         ];
     this.focus = this.ctrls.findIndex((c) => c.id === 'play');
 
@@ -108,7 +109,7 @@ export class PlayerView implements Screen {
     this.ctrls.forEach((c, i) => {
       const b = document.createElement('button');
       b.className = 'player-btn';
-      b.textContent = c.icon;
+      b.appendChild(icon(c.icon));
       b.addEventListener('click', () => {
         this.focus = i;
         this.renderFocus();
@@ -230,7 +231,10 @@ export class PlayerView implements Screen {
   private setPlayIcon(): void {
     const i = this.ctrls.findIndex((c) => c.id === 'play');
     const b = this.btnEls[i];
-    if (b) b.textContent = this.paused ? '▶' : '⏸';
+    if (b) {
+      b.textContent = '';
+      b.appendChild(icon(this.paused ? 'play' : 'pause'));
+    }
   }
 
   private seekPress(dir: -1 | 1): void {
@@ -265,7 +269,7 @@ export class PlayerView implements Screen {
 
   private renderSeekPreview(): void {
     const delta = this.seekTarget - this.seekFrom;
-    this.seekEl.textContent = `${delta < 0 ? '⏪ −' : '⏩ +'}${fmtDelta(delta)}`;
+    this.seekEl.textContent = `${delta < 0 ? '−' : '+'}${fmtDelta(delta)}`;
     this.seekEl.style.display = 'block';
     if (this.dur > 0) this.renderProgress(this.seekTarget);
   }
@@ -303,7 +307,7 @@ export class PlayerView implements Screen {
   }
 
   private showMessage(m: string): void {
-    this.msgEl.textContent = `⚠ ${m}`;
+    this.msgEl.textContent = m;
     this.msgEl.style.display = 'flex';
     this.showBar();
   }

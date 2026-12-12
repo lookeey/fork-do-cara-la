@@ -1,9 +1,9 @@
 {
-  "name": "iptv-player",
+  "name": "iptv-jl",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Player de IPTV leve para Tizen / browser / desktop (Tauri)",
+  "description": "IPTV JL — media center leve para Tizen e navegador",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

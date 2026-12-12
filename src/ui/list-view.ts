@@ -1,10 +1,12 @@
 import type { RemoteAction } from '../platform/keys';
+import { icon, type IconName } from './icons';
 import type { Screen } from './screen';
 
 export interface ListItem {
   label: string;
   sublabel?: string;
   icon?: string;
+  glyph?: IconName;
 }
 
 export interface ListViewOptions {
@@ -46,7 +48,7 @@ export class ListView implements Screen {
     this.emptyText = opts.emptyText ?? 'Vazio';
 
     this.el = document.createElement('div');
-    this.el.className = 'screen';
+    this.el.className = 'screen catalog-screen';
 
     if (opts.title !== undefined) {
       const header = document.createElement('div');
@@ -58,7 +60,8 @@ export class ListView implements Screen {
       if (opts.viewToggle) {
         const btn = document.createElement('button');
         btn.className = 'view-toggle';
-        btn.textContent = `🟡 ${opts.viewToggle.label}`;
+        btn.appendChild(icon(opts.viewToggle.label === 'Grade' ? 'grid' : 'list'));
+        btn.appendChild(document.createTextNode(opts.viewToggle.label));
         btn.addEventListener('click', () => this.opts.viewToggle?.onToggle());
         header.appendChild(btn);
         this.toggleBtn = btn;
@@ -220,6 +223,11 @@ export class ListView implements Screen {
       img.src = item.icon;
       img.onerror = () => img.remove();
       row.appendChild(img);
+    } else if (item.glyph) {
+      const glyph = document.createElement('span');
+      glyph.className = 'row-glyph';
+      glyph.appendChild(icon(item.glyph));
+      row.appendChild(glyph);
     }
 
     const text = document.createElement('div');

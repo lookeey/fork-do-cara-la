@@ -1,7 +1,7 @@
 import type { SourceConfig } from './config';
 
 // Fontes (listas) adicionadas pelo usuario, persistidas em localStorage.
-// Substitui o VITE_XTREAM_BASE em producao/wgt (env fica so p/ dev).
+// Fluxo principal em todos os runtimes; env existe apenas como atalho de teste.
 
 export type StoredSource = SourceConfig & { id: string };
 
@@ -60,6 +60,17 @@ export function setActive(id: string): void {
     s.activeId = id;
     write(s);
   }
+}
+
+/** Atualiza uma fonte sem trocar seu id nem sua posição na lista. */
+export function updateSource(id: string, config: SourceConfig): StoredSource | null {
+  const state = read();
+  const index = state.sources.findIndex((source) => source.id === id);
+  if (index < 0) return null;
+  const updated: StoredSource = { ...config, id };
+  state.sources[index] = updated;
+  write(state);
+  return updated;
 }
 
 export function removeSource(id: string): void {

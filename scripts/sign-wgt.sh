@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Assina o IPTVPlayer.wgt (gerado por `npm run package:wgt`) com o Tizen CLI.
-# Saida: IPTVPlayer-signed.wgt (esse e' o arquivo que sobe na Samsung USB Demo
+# Assina o IPTV-JL.wgt (gerado por `npm run package:wgt`) com o Tizen CLI.
+# Saida: IPTV-JL-signed.wgt (esse e' o arquivo que sobe na Samsung USB Demo
 # Packaging Tool). Requer Tizen Studio CLI + um security profile (default: iptv).
 #
 # Override por env:
@@ -14,7 +14,7 @@ export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="$TZ_HOME/tools/ide/bin:$TZ_HOME/tools:$JAVA_HOME/bin:$PATH"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WGT="$ROOT/IPTVPlayer.wgt"
+WGT="$ROOT/IPTV-JL.wgt"
 PROFILE="${TIZEN_PROFILE:-iptv}"
 
 [ -f "$WGT" ] || { echo "✗ $WGT ausente — rode 'npm run package:wgt' antes."; exit 1; }
@@ -27,6 +27,6 @@ unzip -q "$WGT" -d "$STAGE"
 tizen package -t wgt -s "$PROFILE" -- "$STAGE" >/dev/null
 
 OUT="$(ls "$STAGE"/*.wgt | head -1)"
-cp "$OUT" "$ROOT/IPTVPlayer-signed.wgt"
-echo "✓ $ROOT/IPTVPlayer-signed.wgt"
+cp "$OUT" "$ROOT/IPTV-JL-signed.wgt"
+echo "✓ $ROOT/IPTV-JL-signed.wgt"
 echo "  Suba esse arquivo na Samsung USB Demo Packaging Tool (Seller Office)."

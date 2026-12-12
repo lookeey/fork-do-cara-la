@@ -1,4 +1,4 @@
-# IPTV Player
+# IPTV JL
 
 A **lightweight** streaming player for Samsung Smart TV (Tizen) that also runs in the browser, with planned desktop support (Tauri). Built around **performance on old hardware** and intuitive remote-control navigation.
 
@@ -10,7 +10,10 @@ A **lightweight** streaming player for Samsung Smart TV (Tizen) that also runs i
 - **Spatial navigation:** custom D-pad focus manager — remote-control navigation without relying on the browser's `:focus`.
 - **Virtual scroll:** lists never render in full in the DOM (index-based controlled scroll).
 - **1h cache + manual clear:** catalog in IndexedDB with TTL and a force-refresh button (EPG always fresh, on demand).
-- **Source-agnostic:** Xtream (lazy-loaded JSON API) implemented; M3U (URL/file) on the roadmap — `detectSource()` already auto-detects and promotes Xtream when it recognizes the pattern.
+- **Source-agnostic:** login Xtream com campos separados e listas M3U por URL, com detecção de canais, filmes e episódios.
+- **Biblioteca master-detail:** categorias fixas na lateral e grade virtualizada de capas para filmes e séries.
+- **Recentemente adicionados:** usa `added`/`last_modified` da fonte, com período configurável de 1 a 12 semanas.
+- **Movimento ajustável:** transições leves por `transform`/`opacity` e opção global para reduzir animações em TVs mais lentas.
 - **On-demand EPG:** loads the guide per channel when needed (`get_short_epg`), instead of downloading the whole XMLTV.
 
 ## 📦 Stack
@@ -39,10 +42,10 @@ src/
 | Type | Path | Pros | Cons |
 |------|------|------|------|
 | **Xtream** ✅ | `/player_api.php` → JSON | Categories/series as a tree, lazy-load, on-demand EPG | Credentials in the URL |
-| **M3U (URL)** 🚧 | HTTP → `.m3u` list | Simple | Streaming parser (100MB+ is heavy) |
+| **M3U (URL)** ✅ | HTTP → `.m3u` list | Simple | EPG externo ainda não suportado |
 | **M3U (file)** 🚧 | Local import | Fast | Heuristic categorization |
 
-> ✅ implemented · 🚧 planned (auto-detection in `detectSource()` already exists).
+> ✅ implemented · 🚧 planned.
 
 **Auto-detection:** `detectSource()` recognizes Xtream and promotes it to the JSON API; any other URL becomes a raw M3U.
 
@@ -89,6 +92,10 @@ npm run dev
 # Opens http://localhost:5173 with an `/api` proxy to the provider
 ```
 
+No browser, informe servidor, usuario e senha direto no onboarding. O proxy de
+desenvolvimento acompanha a origem digitada; nao e necessario configurar ou
+reiniciar o Vite ao trocar de lista.
+
 ### Build
 ```bash
 npm run build
@@ -106,10 +113,10 @@ PW_CHANNEL=chrome npm run test:e2e
 
 ### Tizen `.wgt`
 ```bash
-npm run package:wgt          # builds IPTVPlayer.wgt (~187 KB)
-./scripts/sign-wgt.sh        # signs → IPTVPlayer-signed.wgt (needs Tizen CLI + Samsung cert)
+npm run package:wgt          # builds IPTV-JL.wgt
+./scripts/sign-wgt.sh        # signs → IPTV-JL-signed.wgt (needs Tizen CLI + Samsung cert)
 # install on the TV (Developer Mode):
-#   sdb connect <TV_IP> && tizen install -n IPTVPlayer-signed.wgt -s <TV_IP>:26101 -- .
+#   sdb connect <TV_IP> && tizen install -n IPTV-JL-signed.wgt -s <TV_IP>:26101 -- .
 ```
 
 ## 🔐 Security

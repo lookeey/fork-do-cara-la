@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// E2E contra o app rodando em dev (Vite carrega VITE_XTREAM_BASE do .env.local).
+// E2E contra o app rodando em dev (pode carregar uma URL Xtream completa do .env.local).
 // Use PW_CHANNEL=chrome para rodar no Chrome real (com codecs) e provar decode.
 export default defineConfig({
   testDir: './tests',
